@@ -15,6 +15,9 @@ x-airflow: &airflow
     # API REST en authentification basique : c'est ainsi que le connecteur Airflow lit les runs.
     AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
     AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+    # Même clé pour tous les conteneurs : sans elle, chacun en tire une au hasard et le serveur
+    # web se voit refuser les logs des tâches par le scheduler (403 FORBIDDEN sur :8793).
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-pipeline-etl-cle-locale-essai}
     # Entrepôt : dbt y écrit, le DAG de simulation y injecte les pannes.
     WAREHOUSE_HOST: entrepot
     WAREHOUSE_PORT: "5432"
@@ -29,6 +32,8 @@ x-airflow: &airflow
   volumes:
     - ./airflow/dags:/opt/airflow/dags:ro
     - ./:/opt/airflow/projet:ro
+    # Logs partagés : le serveur web les lit sur le disque, sans les demander au scheduler.
+    - airflow-logs:/opt/airflow/logs
   depends_on:
     airflow-db:
       condition: service_healthy
@@ -102,3 +107,4 @@ services:
 volumes:
   entrepot:
   airflow-db:
+  airflow-logs:
