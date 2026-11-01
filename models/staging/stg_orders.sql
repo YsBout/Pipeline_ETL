@@ -5,3 +5,4 @@ SELECT
     CAST(order_date AS DATE) AS order_date,
     status
 FROM {{ source('jaffle', 'orders') }}
+where user_id is not null
