@@ -94,7 +94,7 @@ Le correctif fusionné reste sur `main`. Pour rejouer le même scénario depuis 
 | Symptôme | Cause | Solution |
 | --- | --- | --- |
 | `Could not read served logs: 403 Client Error: FORBIDDEN … :8793/log/…` | Version antérieure du `docker-compose.yml` : chaque conteneur avait sa propre clé secrète | `git pull`, puis `docker compose up -d` (les conteneurs sont recréés) |
-| Le DAG échoue sur `git clone` | Dépôt privé sans jeton | `PIPELINE_GIT_TOKEN` dans `.env` (jeton GitHub en lecture seule), puis `docker compose up -d` |
+| Le DAG échoue sur `git clone` (« exit code 128 », ou « clonage impossible ») | Dépôt privé sans jeton | Jeton GitHub *fine-grained* limité à ce dépôt, permission *Contents : Read-only*, dans `PIPELINE_GIT_TOKEN` (`.env`), puis `docker compose up -d` |
 | L'auto-réparateur ne voit aucun run | Connecteur Airflow en erreur, ou pipeline non rattaché | **Vérifier** le connecteur ; identifiant du pipeline `jaffle_shop_dbt`, rattaché au connecteur Airflow |
 
 ## Arrêter et tout effacer

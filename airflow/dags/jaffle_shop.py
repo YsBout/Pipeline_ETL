@@ -18,7 +18,12 @@ if [ -n "${PIPELINE_GIT_URL:-}" ]; then
   if [ -n "${PIPELINE_GIT_TOKEN:-}" ]; then
     url="https://x-access-token:${PIPELINE_GIT_TOKEN}@${PIPELINE_GIT_URL#https://}"
   fi
-  git clone --quiet --depth 1 "$url" "$work/projet"
+  if ! GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 "$url" "$work/projet"; then
+    echo "ERREUR : clonage impossible de ${PIPELINE_GIT_URL}." >&2
+    echo "Dépôt privé : renseigner PIPELINE_GIT_TOKEN dans .env (jeton GitHub, Contents : Read)," >&2
+    echo "puis docker compose up -d. Ou vider PIPELINE_GIT_URL pour exécuter le dossier local." >&2
+    exit 1
+  fi
   echo "Code : ${PIPELINE_GIT_URL} @ $(git -C "$work/projet" rev-parse --short HEAD)"
 else
   cp -r /opt/airflow/projet "$work/projet"
