@@ -1,8 +1,6 @@
-SELECT
-    id AS order_id,
-    user_id AS customer_id,
-    -- Conversion explicite de la date en format DATE avant utilisation de strftime
-    CAST(order_date AS DATE) AS order_date,
+select
+    id as order_id,
+    user_id as customer_id,
+    cast(order_date as date) as order_date,
     status
-FROM {{ source('jaffle', 'orders') }}
-where user_id is not null
+from {{ source('jaffle', 'orders') }}

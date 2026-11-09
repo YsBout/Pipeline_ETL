@@ -83,11 +83,35 @@ l'incident est clos.
 
 ## Refaire un essai
 
-Le correctif fusionné reste sur `main`. Pour rejouer le même scénario depuis le début :
+Le correctif fusionné reste sur `main` : tant qu'il y est, le même scénario ne fait plus
+échouer le pipeline. Deux remises à zéro sont à faire, le code puis les données.
 
-1. sur GitHub, ouvrez la Pull Request fusionnée et cliquez sur **Revert**, puis fusionnez
-   cette Pull Request de retour arrière ;
-2. dans Airflow, lancez **simuler_panne** avec `remise_en_etat`, puis le scénario voulu.
+**Le code (dépôt GitHub)**
+
+- Un seul correctif à annuler : sur GitHub, ouvrez sa Pull Request fusionnée, cliquez sur
+  **Revert**, puis fusionnez cette Pull Request de retour arrière.
+- Plusieurs correctifs empilés : remettez les modèles dbt dans leur état d'origine (commit
+  `08e61eb`), puis poussez sur `main` par une Pull Request :
+
+  ```powershell
+  git checkout main
+  git pull
+  git checkout -b remise-a-zero
+  git checkout 08e61eb -- models
+  git rm models/staging/stg_orders__quarantine.sql
+  git commit -m "Modèles dbt remis dans leur état d'origine"
+  git push -u origin remise-a-zero
+  ```
+
+  Le fichier de quarantaine n'existe que si l'agent l'a créé : sans lui, sautez la ligne
+  `git rm`.
+
+**Les données (entrepôt)**
+
+Dans Airflow, lancez **simuler_panne** avec `remise_en_etat`, puis le scénario voulu.
+
+Les incidents déjà traités restent dans l'auto-réparateur : supprimez-les depuis la liste
+des incidents (cases à cocher, puis **Supprimer**) pour repartir d'une liste vide.
 
 ## Dépannage
 
